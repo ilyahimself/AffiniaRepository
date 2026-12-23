@@ -2,10 +2,10 @@
 
 Telegram Mini App for recording **mutual consent** between two adults, with a small trust network of friends and partners.
 
-Both people have to accept. Either one can revoke at any time. The record is a timestamped row in a database that both parties can see тАФ not a contract, not a certificate, not legal advice. Consent in real life can be withdrawn at any moment regardless of what the app shows; Affinia only helps people make the agreement explicit and gives them a way to document it.
+Both people have to accept. Either one can revoke at any time. The record is a timestamped row in a database that both parties can see — not a contract, not a certificate, not legal advice. Consent in real life can be withdrawn at any moment regardless of what the app shows; Affinia only helps people make the agreement explicit and gives them a way to document it.
 
 - Bot: [@AffiniaBot](https://t.me/AffiniaBot)
-- Privacy Policy: `/privacy` ┬╖ Terms: `/terms` (served by the app)
+- Privacy Policy: `/privacy` · Terms: `/terms` (served by the app)
 - Status: early access, ~400 registered Telegram users, production on Heroku (US region)
 
 ## What it does today
@@ -26,10 +26,10 @@ Everything in the UI is backed by the server. Earlier placeholder screens (phone
 ## Architecture
 
 ```
-Telegram client тФАтФАтЦ║ Mini App (templates/index.html, single page)
-       тФВ                    тФВ  POST JSON + Telegram initData (HMAC-signed, max age 24h)
-       тЦ╝                    тЦ╝
- python-telegram-bot тЧДтФАтЦ║ Flask (app.py) тФАтФАтЦ║ SQLAlchemy тФАтФАтЦ║ PostgreSQL (Heroku)
+Telegram client ──► Mini App (templates/index.html, single page)
+       │                    │  POST JSON + Telegram initData (HMAC-signed, max age 24h)
+       ▼                    ▼
+ python-telegram-bot ◄──► Flask (app.py) ──► SQLAlchemy ──► PostgreSQL (Heroku)
    (long polling,          one gunicorn
     same process)          worker, 8 threads
 ```
@@ -37,7 +37,7 @@ Telegram client тФАтФАтЦ║ Mini App (templates/index.html, single page)
 - **Auth**: every API call carries Telegram `initData`; the server verifies the HMAC with the bot token and rejects stale signatures. No sessions, no passwords.
 - **Storage**: PostgreSQL is the only source of truth; an in-memory read cache is rebuilt on start. Schema managed by Alembic (`migrations/`), applied in the Heroku release phase.
 - **Rate limiting**: in-memory sliding windows per IP, per user, and stricter buckets for failed auth, invite creation/lookup and payments.
-- **Logs**: user identifiers are replaced by a keyed hash (`u:тАж`); names and Telegram IDs are never logged.
+- **Logs**: user identifiers are replaced by a keyed hash (`u:…`); names and Telegram IDs are never logged.
 - **Secrets**: only in environment variables. Rotated credentials; git history was rewritten to purge earlier leaks (October 2026).
 
 Tables: `users`, `referral_friends`, `beloved_partners`, `consents`, `invites`, `notifications`, `payments`, `ledger`.
@@ -54,7 +54,7 @@ alembic upgrade head
 python app.py                                      # Flask dev server + bot polling (dev only)
 ```
 
-For the Mini App to open inside Telegram you need a public HTTPS URL (e.g. an ngrok tunnel) set both in `WEBAPP_URL` and in @BotFather тЖТ Bot Settings тЖТ Menu Button / Mini App.
+For the Mini App to open inside Telegram you need a public HTTPS URL (e.g. an ngrok tunnel) set both in `WEBAPP_URL` and in @BotFather → Bot Settings → Menu Button / Mini App.
 
 Production uses `Procfile`: `release: alembic upgrade head`, `web: gunicorn app:app -c gunicorn.conf.py`. The worker count must stay at 1 because the bot's long polling lives in the same process.
 
