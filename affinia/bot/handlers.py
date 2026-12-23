@@ -85,9 +85,9 @@ async def referral_start(update: Update, context: CallbackContext, referrer_id: 
 
             logging.info(f'🎉 REFERRAL SUCCESS! {utag(new_user_id)} invited by {utag(referrer_id)} | +10 / +5 AFN')
 
-            referrer_text = 'You have been credited with 10 AffinyCoin for inviting a new user.'
-            new_user_text = ('Thank you for registering! You have been credited with 5 AffinyCoin.\n'
-                             'Your referrer has been credited with 10 AffinyCoin.')
+            referrer_text = 'You have been credited with 10 AFN points for inviting a new user.'
+            new_user_text = ('Thank you for registering! You have been credited with 5 AFN points.\n'
+                             'Your referrer has been credited with 10 AFN points.')
             await update.message.reply_text(new_user_text)
             await context.bot.send_message(chat_id=referrer_id, text=referrer_text)
         else:
@@ -156,10 +156,10 @@ async def show_menu(update, context, user_id=None):
     ensure_user_record(user_id)
 
     keyboard = [
-        [InlineKeyboardButton("My Balance", callback_data='balance')],
-        [InlineKeyboardButton("Referral Link", callback_data='create_referral')],
+        [InlineKeyboardButton("Open App", web_app=WebAppInfo(url=f"{URL}/mini_app"))],
         [InlineKeyboardButton("Consent Link", callback_data='create_consent')],
-        [InlineKeyboardButton("Open App", web_app=WebAppInfo(url=f"{URL}/mini_app"))]
+        [InlineKeyboardButton("Referral Link", callback_data='create_referral')],
+        [InlineKeyboardButton("My Balance", callback_data='balance')],
     ]
 
     text = 'Please choose:'
@@ -194,7 +194,7 @@ async def balance(update: Update, context: CallbackContext, callback_query=False
     update_user_profile(tg_user)
     ensure_user_record(user_id)
     bal = user_tokens.get(user_id, 0)
-    text = f'Your balance: {bal} AffinyCoin.'
+    text = f'Your balance: {bal} AFN points (in-app loyalty score).'
     if callback_query:
         await update.edit_message_text(text)
     else:
@@ -208,7 +208,7 @@ async def create_referral_link_btn(update: Update, context: CallbackContext) -> 
     update_user_profile(user)
     ensure_user_record(user_id)
     referral_link = f"https://t.me/{BOT_USERNAME}?start={user_id}"
-    text = f'Share this link to invite friends and earn tokens: {referral_link}'
+    text = f'Share this link to invite friends and earn AFN points: {referral_link}'
     await update.edit_message_text(text)
     await show_menu(update, context, user_id)
 
